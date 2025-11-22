@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sundor Birthday Wish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+      body {
+        font-family: Inter, system-ui;
+        overflow-x: hidden;
+        animation: fadeIn 1.2s ease-in-out;
+      }
+      @keyframes fadeIn {
+        0% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      .float-card {
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes float {
+        0% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+        100% {
+          transform: translateY(0px);
+        }
+      }
+
+      .balloon {
+        animation: balloonFloat 3.5s ease-in-out infinite;
+        transform-origin: center bottom;
+      }
+      @keyframes balloonFloat {
+        0% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-12px) rotate(5deg);
+        }
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+      }
+
+      canvas#confetti {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+        z-index: 40;
+      }
+    </style>
+  </head>
+
+  <body
+    class="min-h-screen bg-gradient-to-br from-pink-100 via-purple-100 to-indigo-100 flex items-center justify-center p-6"
+  >
+    <canvas id="confetti"></canvas>
+
+    <main class="max-w-3xl w-full text-center relative z-50">
+      <div
+        class="float-card mx-auto p-8 rounded-3xl bg-white/70 shadow-2xl border border-white/40 backdrop-blur-md"
+      >
+        <h1
+          class="text-4xl md:text-5xl font-extrabold text-indigo-700 drop-shadow-md mb-4 animate-pulse"
+        >
+          শুভ জন্মদিন!
+        </h1>
+
+        <section
+          class="mt-4 p-6 rounded-2xl bg-gradient-to-br from-white to-indigo-50 shadow-inner"
+        >
+          <div class="flex flex-col items-center gap-4">
+            <div class="w-44 h-44 relative">
+              <svg viewBox="0 0 140 140" class="w-full h-full">
+                <g class="balloon">
+                  <ellipse
+                    cx="40"
+                    cy="50"
+                    rx="22"
+                    ry="28"
+                    fill="#ff7ab6"
+                    opacity="0.95"
+                  />
+                  <ellipse
+                    cx="80"
+                    cy="40"
+                    rx="22"
+                    ry="28"
+                    fill="#ffd166"
+                    opacity="0.95"
+                  />
+                  <ellipse
+                    cx="110"
+                    cy="60"
+                    rx="22"
+                    ry="28"
+                    fill="#8ecae6"
+                    opacity="0.95"
+                  />
+                  <line
+                    x1="40"
+                    y1="78"
+                    x2="38"
+                    y2="110"
+                    stroke="#ca5f86"
+                    stroke-width="2"
+                  />
+                  <line
+                    x1="80"
+                    y1="68"
+                    x2="78"
+                    y2="110"
+                    stroke="#caa45f"
+                    stroke-width="2"
+                  />
+                  <line
+                    x1="110"
+                    y1="88"
+                    x2="108"
+                    y2="120"
+                    stroke="#4f8aa8"
+                    stroke-width="2"
+                  />
+                </g>
+              </svg>
+            </div>
+
+            <div class="text-center">
+              <h2
+                id="wishTitle"
+                class="text-3xl font-bold text-indigo-800 drop-shadow-sm"
+              >
+                কলিজা , শুভ জন্মদিন!
+              </h2>
+              <p class="text-slate-700 mt-2 text-lg">
+                তোমার প্রতিটি দিন হোক ভালোবাসা, আনন্দ আর হাসিতে ভরপুর!
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <p class="text-xs text-slate-500 mt-4">
+          আমি সারাজীবন তোমার সাথে থাকতে চাই। ---- তোমার নয়ন।
+        </p>
+      </div>
+    </main>
+
+    <script>
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+      function playMelody() {
+        const notes = [
+          392, 392, 440, 392, 523, 494, 392, 392, 440, 392, 587, 523,
+        ]; // Happy birthday tune
+        let time = audioCtx.currentTime;
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, time + i * 0.32);
+          gain.gain.setValueAtTime(0.0001, time + i * 0.32);
+          gain.gain.exponentialRampToValueAtTime(0.2, time + i * 0.32 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + i * 0.32 + 0.3);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(time + i * 0.32);
+          osc.stop(time + i * 0.32 + 0.31);
+        });
+      }
+
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function rand(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function spawnConfetti(count = 140) {
+        const colors = [
+          '#ff7ab6',
+          '#ffd166',
+          '#8ecae6',
+          '#c7f9cc',
+          '#bdb2ff',
+          '#ffb4a2',
+        ];
+        for (let i = 0; i < count; i++) {
+          particles.push({
+            x: rand(0, canvas.width),
+            y: rand(-60, -10),
+            vx: rand(-2, 2),
+            vy: rand(2, 7),
+            size: rand(8, 14),
+            color: colors[Math.floor(rand(0, colors.length))],
+            rot: rand(0, Math.PI * 2),
+            rotSpeed: rand(-0.15, 0.15),
+          });
+        }
+      }
+
+      function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.04;
+          p.rot += p.rotSpeed;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          ctx.restore();
+
+          if (p.y > canvas.height + 50) particles.splice(i, 1);
+        }
+        requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+
+      function burstConfetti() {
+        spawnConfetti(160);
+        setTimeout(() => spawnConfetti(120), 350);
+        setTimeout(() => spawnConfetti(100), 900);
+      }
+
+      window.addEventListener('load', () => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playMelody();
+        burstConfetti();
+      });
+    </script>
+  </body>
+</html>
